@@ -1,8 +1,8 @@
 % =====================================================================
 %  CI-3661 — Tarea 2 (Prolog) — Septiembre–Diciembre 2026
 %  Problema 2: base de datos académica
-%  Nombre:
-%  Carnet:
+%  Nombre: Andres Ramirez
+%  Carnet: 21-10520
 % =====================================================================
 :- encoding(utf8).
 
@@ -46,14 +46,31 @@ requisitos(ci2525, [ma1111]).
 
 % ------------------------------------------------- Problema 2
 
-% profesor_de(?Profesor, ?Estudiante)
+% profesor_de(?Profesor, ?Estudiante): verdadero si el profesor dicta alguna materia que cursa Estudiante.
+profesor_de(Profesor, Estudiante) :-
+    dicta(Profesor, Materia),
+    cursa(Estudiante, Materia).
 
-% aprobado(?Estudiante, ?Materia)
+% aprobado(?Estudiante, ?Materia): verdadero si el estudiante aprobó Materia con nota mayor o igual a 50.
+aprobado(Estudiante, Materia) :-
+    nota(Estudiante, Materia, Nota),
+    Nota >= 50.
 
-% aplazado(?Estudiante)
+% aplazado(?Estudiante): verdadero si el estudiante obtuvo una nota menor a 50 en alguna materia.
+aplazado(Estudiante) :-
+    cursa(Estudiante, Materia),
+    nota(Estudiante, Materia, Nota),
+    Nota < 50.
 
-% aprobo_todas(?Estudiante, +Materias)
+% aprobo_todas(?Estudiante, +Materias): verdadero si el estudiante aprobó todas las materias de la lista Materias.
+aprobo_todas(_, []).
+aprobo_todas(Estudiante, [Materia | Resto]) :-
+    aprobado(Estudiante, Materia),
+    aprobo_todas(Estudiante, Resto).
 
-% puede_inscribir(?Estudiante, ?Materia)
+% puede_inscribir(?Estudiante, ?Materia): verdadero si el estudiante aprobó todos los requisitos de la materia.
+puede_inscribir(Estudiante, Materia) :-
+    requisitos(Materia, Requisitos),
+    aprobo_todas(Estudiante, Requisitos).
 
 % companeros(?E1, ?E2)

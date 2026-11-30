@@ -40,7 +40,16 @@ C.3 - Invertir el orden:
     aristas salientes (prela(ci3661, C) quedó a la derecha). En cambio, busca cualquier nodo C
     desde el cual se pueda llegar a ma1111.
 
-Repuesta de 2.C)
+Respuesta de 2.C)
   Responde hasta un maximo de 2 veces true, y la tercera devuelve false, esto es por el comportamiento de Prolog
   no es un error. Kyoko reprobo dos materias, asi que hay dos formas distintas de satisfacer el cuerpo de la clausula
   con ma1111, y ci3725.
+
+Respuesta de 2.E)
+  Companeros(madoka, homura) tiene exito mas de una ves porque coinciden en dos materias
+  distintas, ci2613 y ci3661. Asi:
+    - La primera vez es true con ci2613.
+    - Al pedir mas respuestas con ;, se realiza Backtracking y responde true con ci3661
+  Si E1 \== E2 va al principio, son variables sin valor, asi que pasa la condicion
+  antes de saber cuales estudiantes se van elegir, asi que pueden instaciarse a posterior con el mismo
+  estudiante, dando pares repetidos de estudiantes.

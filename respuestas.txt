@@ -1,0 +1,36 @@
+Respuesta de la pregunta 1.C)
+C.1 - prelacion_total(ma1111, X) usando ;
+Devuelve Las materias alcanzables, pero sigue pidiendo con ; asi que
+no termina nunca.
+Si hacemos un arbol de busqueda:
+    - Raiz prelacion_total(ma1111, X) -> X = ma1112 y X = ci2525
+    - Backtracking con ;. entra a la clausula recursiva prela(ma111,C)
+      prelacion_total(C,X).
+    - con C = ma1112 falla. Prueba c=ci2525 -> abre prelacion_total(ci2525, X).
+    - En cada nodo del ciclo, Prolog visita primero la rama izquierda,
+      y al hacer Backtracking entra a la rama derecha hasta volver a generar
+      prelacion_total(ma1111,X)
+    - El arbol tiene una rama infinita con infinitas hojas de exito,
+      por lo que ; no agota las soluciones.
+
+C.2 - prelacion_total(ci3661, ma1111)
+Termina devolviendo false inmediatamente.
+Arbol de busqueda:
+    - en la Raiz se crea la rama prela(ci3661,ma1111) y falla porque
+      no existe el hecho.
+    - la segunda rama intenta prela(ci3661, C), prelacion_total(C, ma1111).
+    - ci3661 no prela nada, falla de inmediato.
+    - todas las ramas son finitas y fallan, no se entra a ningun ciclo.
+
+C.3 - invertir el orden:
+    prelacion_total(ma1111, X) cambia el orden de las soluciones, pero sigue
+    siendo infinito, al recorrer el ciclo ;. Primero devuelve las respuestas directas
+    del caso base (ma1112, ci2525). Al entrar a la cláusula recursiva, llama primero a prelacion_total(C, X)
+    con C y X sin instanciar (generando cualquier camino válido en el grafo, empezando por los más cortos) y
+    después filtra con prela(ma1111, C) si C es hijo directo de ma1111.
+    
+    prelacion_total(ci3661, ma1111) cambia ya no devuelve false, sino
+    que se cuelga en un bucle infinito. Ya que, Falla el caso base prela(ci3661, ma1111). Al entrar a la cláusula recursiva,
+    el primer objetivo es prelacion_total(C, ma1111) (con C libre), así que Prolog no verifica primero si ci3661 tiene
+    aristas salientes (prela(ci3661, C) quedó a la derecha). En cambio, busca cualquier nodo C
+    desde el cual se pueda llegar a ma1111.

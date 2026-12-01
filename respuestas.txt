@@ -2,6 +2,8 @@ Declaracion de IA:
  Se uso el modelo Hydrogen para las siguiente consultas:
   - Por que despues de 2 veces, da false el aplazado(kyoko)?
   - cual es la diferencia entre ; y , en prolog?
+  - en general, como se maneja un predicado para que funcione bien bajo los modos
+    (+,-) y (-,+) y que hay que tener en consideracion
 
 Respuesta de la pregunta 1.C)
 C.1 - Prelacion_total(ma1111, X) usando ;
@@ -53,3 +55,43 @@ Respuesta de 2.E)
   Si E1 \== E2 va al principio, son variables sin valor, asi que pasa la condicion
   antes de saber cuales estudiantes se van elegir, asi que pueden instaciarse a posterior con el mismo
   estudiante, dando pares repetidos de estudiantes.
+
+Respuesta de 3)(carnet 21-10520, comprimido es C = [2-1,1-2,0-1,5-1,2-1,0-1])
+
+1. comprimir/2:
+- (+,+): ?- comprimir([2,1,1,0,5,2,0], [2-1,1-2,0-1,5-1,2-1,0-1]).
+  Respuesta: true.
+  comprimir_corrida/4 recorre D ya instanciada, arma los pares Elem-N y unifica exactamente con C.
+
+- (+,-): ?- comprimir([2,1,1,0,5,2,0], C).
+  Respuesta: C = [2-1, 1-2, 0-1, 5-1, 2-1, 0-1].
+  Por que: con D instanciada, X == Elem y X \== Elem comparan valores concretos y N1 is N + 1 acumula cada corrida en C.
+
+- (-,+): ?- comprimir(L, [2-1,1-2,0-1,5-1,2-1,0-1]).
+  Respuesta: false.
+  como L tiene variables libres distintas, X == Elem siempre falla y nunca puede acumular conteos mayores a 1 (como 1-2).
+
+- (-,-): ?- comprimir(L, C).
+  Respuesta: L = [], C = [] ; L = [_A], C = [_A-1] ; L = [_A,_B], C = [_A-1,_B-1] ;(no termina si se pide con ;).
+  tras el caso base [], [], X \== Elem siempre pasa entre variables libres distintas y genera listas cada vez mas largas con conteo 1.
+
+2. expandir/2:
+- (+,+): ?- expandir([2-1,1-2,0-1,5-1,2-1,0-1], [2,1,1,0,5,2,0]).
+  Respuesta: true.
+  con N instanciado en cada par, integer(N) y N > 0 pasan y expandir_elem/4 genera la lista que unifica con D.
+
+- (+,-): ?- expandir([2-1,1-2,0-1,5-1,2-1,0-1], L).
+  Respuesta: L = [2, 1, 1, 0, 5, 2, 0].
+  N viene instanciado, por lo que expandir_elem/4 decrementa N hasta 0 y construye la lista L.
+
+- (-,+): ?- expandir(C, [2,1,1,0,5,2,0]).
+  Respuesta: false.
+  expandir([], []) falla porque D no es vacia, y en la segunda clausula N esta sin instanciar, haciendo que integer(N) falle de inmediato.
+
+- (-,-): ?- expandir(C, L).
+  Respuesta: C = [], L = [] ; false.
+  el caso base da [], []; al hacer backtracking, entra a la segunda clausula con N libre y integer(N) falla de inmediato.
+
+¿Se puede escribir un solo predicado que funcione bien en (+,-) y (-,+)?
+Si se puede. Habria que quitar las pruebas que exigen variables ya instanciadas en un solo sentido y usar desigualdad declarativa (dif/2)
+con aritmetica relacional (clpfd), o bien despachar segun nonvar/1 para comprimir cuando la lista plana es conocida y expandir cuando la comprimida es conocida.
